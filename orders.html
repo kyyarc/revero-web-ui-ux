@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — REVERO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="no-bottom-pad">
+
+  <div class="dashboard-shell full-vh">
+    <aside class="dash-sidebar">
+      <div>
+        <a href="index.html" class="sidebar-brand">REVERO</a>
+        <p class="sidebar-section-label">CUSTOMER AREA</p>
+
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="sidebar-nav-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+          </a>
+          <a href="orders.html" class="sidebar-nav-item active">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>My Orders</span>
+          </a>
+          <a href="order-tracker.html" class="sidebar-nav-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Order Tracker</span>
+          </a>
+          <a href="loyalty.html" class="sidebar-nav-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Loyalty Card</span>
+          </a>
+          <a href="profile.html" class="sidebar-nav-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profile</span>
+          </a>
+          <button type="button" class="sidebar-nav-item logout-btn" onclick="openLogoutModal()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dash-main rv-ca-main">
+
+      <!-- VIEW 1: MY ORDERS (LIST, SEARCH, FILTER & EMPTY STATE) -->
+      <div id="orders-list-view">
+        <div class="rv-ca-header">
+          <span class="eyebrow-label">ORDER MANAGEMENT</span>
+          <h1 class="rv-main-title">My orders</h1>
+          <p class="rv-main-subtitle">Browse your repair history, see the current status, and open invoices.</p>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="rv-myorders-controls">
+          <div class="rv-myorders-search-col">
+            <label for="orders-search-input" class="rv-field-label">Search orders</label>
+            <input
+              type="text"
+              id="orders-search-input"
+              class="rv-input"
+              placeholder="Search by Order ID or device"
+              oninput="renderMyOrdersList()"
+            />
+          </div>
+
+          <div class="rv-myorders-filter-col">
+            <label for="orders-status-filter" class="rv-field-label">Filter by status</label>
+            <select id="orders-status-filter" class="rv-input rv-select" onchange="renderMyOrdersList()">
+              <option value="all">All statuses</option>
+              <option value="Device inspection">Device inspection</option>
+              <option value="In progress">In progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Order received">Order received</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Order Count Heading -->
+        <h2 id="orders-count-heading" class="rv-orders-count-heading">4 orders</h2>
+
+        <!-- Empty / No Match State Card -->
+        <div id="orders-empty-card" class="rv-detail-card rv-empty-orders-card hidden">
+          <div class="rv-empty-doc-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="3" width="16" height="18" rx="2" />
+              <line x1="8" y1="8" x2="16" y2="8" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+              <line x1="8" y1="16" x2="13" y2="16" />
+            </svg>
+          </div>
+          <h2 id="orders-empty-title">No repair orders yet</h2>
+          <p id="orders-empty-desc">Once you book a repair, your order and its updates will appear here.</p>
+          <button type="button" id="orders-reset-filter-btn" class="rv-btn-secondary hidden" onclick="resetOrdersFilters()">
+            Reset filters
+          </button>
+          <a id="orders-book-repair-btn" href="services.html" class="rv-btn-primary">Book a Repair</a>
+        </div>
+
+        <!-- Populated Orders List -->
+        <div id="orders-populated-list" class="rv-myorders-list"></div>
+      </div>
+
+      <!-- VIEW 2: ORDER DETAILS (Screenshot 8) -->
+      <div id="order-details-view" class="hidden">
+        <button type="button" class="rv-back-services-btn" onclick="backToOrdersList()">
+          &larr; My orders
+        </button>
+
+        <div class="rv-ca-header" style="margin-bottom: 18px;">
+          <span id="od-eyebrow" class="eyebrow-label">ORDER RV-260410-1042</span>
+          <h1 class="rv-main-title">Order details</h1>
+          <p id="od-subtitle" class="rv-main-subtitle">
+            Apple iPhone 17 Pro &middot; Phone Service &middot; Booked 10 Apr 2026
+          </p>
+        </div>
+
+        <div class="rv-od-status-bar">
+          <div>
+            <span class="rv-status-eyebrow">CURRENT ORDER STATUS</span>
+            <span id="od-status-badge" class="rv-dark-status-pill">Device inspection</span>
+          </div>
+
+          <div class="rv-od-actions">
+            <a id="od-tracker-btn" href="order-tracker.html?order=RV-260410-1042" class="rv-btn-primary">
+              Order Tracker
+            </a>
+            <a id="od-invoice-btn" href="invoice.html?order=RV-260410-1042&type=estimate" class="rv-btn-secondary">
+              View Invoice
+            </a>
+          </div>
+        </div>
+
+        <!-- 2x2 Order Details Grid -->
+        <div class="rv-od-grid">
+          <!-- Card 1: Customer information -->
+          <section class="rv-detail-card">
+            <h2 class="rv-detail-card-heading">Customer information</h2>
+
+            <div class="rv-overview-item">
+              <span class="rv-overview-label">Name and email</span>
+              <p id="od-customer-name" class="rv-overview-value">Budi &middot; budi@example.com</p>
+            </div>
+
+            <div class="rv-overview-item" style="margin-bottom: 0;">
+              <span class="rv-overview-label">Phone and address</span>
+              <p id="od-customer-contact" class="rv-overview-value">+62-0000-000-000 &middot; [Saved address]</p>
+            </div>
+          </section>
+
+          <!-- Card 2: Device and repair service -->
+          <section class="rv-detail-card">
+            <h2 class="rv-detail-card-heading">Device and repair service</h2>
+
+            <div class="rv-overview-item">
+              <span class="rv-overview-label">Device</span>
+              <p id="od-device" class="rv-overview-value">Apple iPhone 17 Pro</p>
+            </div>
+
+            <div class="rv-overview-item" style="margin-bottom: 0;">
+              <span class="rv-overview-label">Service and method</span>
+              <p id="od-service-method" class="rv-overview-value">Phone Service &middot; Visit the repair center</p>
+            </div>
+          </section>
+
+          <!-- Card 3: Reported problem & Technician notes -->
+          <section class="rv-detail-card">
+            <h2 class="rv-detail-card-heading" style="margin-bottom: 10px;">Reported problem</h2>
+            <p id="od-reported-problem" class="rv-od-note-text">
+              Screen cracked after a drop. Touch still responds.
+            </p>
+
+            <hr class="rv-card-divider" />
+
+            <h2 class="rv-detail-card-heading" style="margin-bottom: 10px;">Technician notes</h2>
+            <p id="od-tech-notes" class="rv-od-note-text">
+              Device received for inspection. Diagnosis and parts requirements have not been confirmed.
+            </p>
+          </section>
+
+          <!-- Card 4: Repair cost breakdown -->
+          <section class="rv-detail-card">
+            <h2 class="rv-detail-card-heading">Repair cost breakdown</h2>
+
+            <div class="rv-cost-rows">
+              <div class="rv-cost-row">
+                <span>Parts</span>
+                <span id="od-cost-parts">Pending diagnosis</span>
+              </div>
+              <div class="rv-cost-row">
+                <span>Repair labor</span>
+                <span id="od-cost-labor">Pending diagnosis</span>
+              </div>
+              <div class="rv-cost-row">
+                <span>Service fee</span>
+                <span id="od-cost-fee">To be confirmed</span>
+              </div>
+              <div class="rv-cost-row">
+                <span>Discount</span>
+                <span id="od-cost-discount">Not applied</span>
+              </div>
+              <div class="rv-cost-row total">
+                <span id="od-cost-total-label">Total estimated amount</span>
+                <span id="od-cost-total">Not yet available</span>
+              </div>
+            </div>
+
+            <hr class="rv-card-divider" />
+
+            <span class="rv-overview-label">Payment information</span>
+            <p id="od-payment-info" class="rv-overview-value">No payment due. Final cost requires approval after diagnosis.</p>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Modal Logout Confirmation -->
+  <div id="modal-logout" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 400px; text-align: center;">
+      <div class="modal-header" style="justify-content: center;">
+        <h3>Log out from REVERO?</h3>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px;">
+        Anda akan keluar dari sesi Customer Area. Anda dapat masuk kembali kapan saja untuk melacak perbaikan.
+      </p>
+      <div style="display: flex; gap: 12px;">
+        <button type="button" class="btn-outline-pill" style="flex: 1; padding: 12px;" onclick="closeModal('modal-logout')">Cancel</button>
+        <button type="button" class="btn-auth-submit" style="flex: 1; padding: 12px;" onclick="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box hidden"></div>
+  <script src="script.js"></script>
+</body>
+</html>

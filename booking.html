@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Repair — REVERO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="rv-services-page">
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar rv-services-navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo">REVERO</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="nav-active">Services</a>
+        <a href="index.html#reviews">Reviews</a>
+        <a href="login.html" id="nav-auth-btn" class="btn-nav-login rv-rect-login">Login</a>
+        <button type="button" id="nav-logout-btn" class="btn-nav-logout hidden" onclick="openLogoutModal()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rv-services-main">
+    <div class="container">
+
+      <!-- Step Header -->
+      <div class="section-header left-align rv-header-tight">
+        <span id="booking-step-eyebrow" class="eyebrow-label">BOOK A REPAIR / STEP 1 OF 5</span>
+        <h1 id="booking-step-title" class="rv-main-title">Select service</h1>
+        <p id="booking-step-subtitle" class="rv-main-subtitle">Tell us what kind of device needs repair.</p>
+      </div>
+
+      <!-- 5-Step Progress Bar -->
+      <div class="rv-stepper-grid" role="tablist" aria-label="Booking Steps">
+        <button type="button" class="rv-step-pill active" data-step="1" onclick="handleStepPillClick(1)">
+          <span class="rv-step-indicator">01</span>
+          <span class="rv-step-label">Select service</span>
+        </button>
+        <button type="button" class="rv-step-pill" data-step="2" onclick="handleStepPillClick(2)">
+          <span class="rv-step-indicator">02</span>
+          <span class="rv-step-label">Describe the problem</span>
+        </button>
+        <button type="button" class="rv-step-pill" data-step="3" onclick="handleStepPillClick(3)">
+          <span class="rv-step-indicator">03</span>
+          <span class="rv-step-label">Customer information</span>
+        </button>
+        <button type="button" class="rv-step-pill" data-step="4" onclick="handleStepPillClick(4)">
+          <span class="rv-step-indicator">04</span>
+          <span class="rv-step-label">Repair method</span>
+        </button>
+        <button type="button" class="rv-step-pill" data-step="5" onclick="handleStepPillClick(5)">
+          <span class="rv-step-indicator">05</span>
+          <span class="rv-step-label">Booking summary</span>
+        </button>
+      </div>
+
+      <!-- Main 2-Column Wizard Layout -->
+      <div class="rv-detail-grid rv-booking-grid">
+
+        <!-- Left Form Card -->
+        <div class="rv-detail-card rv-booking-card">
+
+          <!-- =================================================
+               STEP 1 OF 5: SELECT SERVICE
+               ================================================= -->
+          <div id="booking-panel-1" class="rv-booking-panel">
+            <div class="rv-form-group">
+              <label for="bk-category" class="rv-field-label">Device category</label>
+              <div class="rv-select-wrap">
+                <select id="bk-category" class="rv-input rv-select" onchange="onBookingCategoryChange()">
+                  <option value="Phone Service">Phone Service</option>
+                  <option value="Computer Service">Computer Service</option>
+                  <option value="TV Service">TV Service</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rv-form-group">
+              <label for="bk-brand" class="rv-field-label">Device brand</label>
+              <div class="rv-select-wrap">
+                <select id="bk-brand" class="rv-input rv-select" onchange="updateBookingSidebar()">
+                  <option value="">Select brand</option>
+                  <option value="Apple">Apple</option>
+                  <option value="Samsung">Samsung</option>
+                  <option value="Xiaomi">Xiaomi</option>
+                  <option value="OPPO">OPPO</option>
+                  <option value="Vivo">Vivo</option>
+                  <option value="Google">Google</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rv-form-group">
+              <label for="bk-model" class="rv-field-label">Device model</label>
+              <input
+                type="text"
+                id="bk-model"
+                class="rv-input"
+                placeholder="e.g. iPhone 17 Pro"
+                oninput="updateBookingSidebar()"
+              />
+            </div>
+
+            <p class="rv-helper-note">Other supported categories: computer and television.</p>
+
+            <div class="rv-booking-actions">
+              <a href="services.html" class="rv-btn-secondary">Back to services</a>
+              <button type="button" class="rv-btn-primary" onclick="goToBookingStep(2)">Continue</button>
+            </div>
+          </div>
+
+          <!-- =================================================
+               STEP 2 OF 5: DESCRIBE THE PROBLEM
+               ================================================= -->
+          <div id="booking-panel-2" class="rv-booking-panel hidden">
+            <div class="rv-form-group">
+              <span class="rv-field-label">Common issues</span>
+              <div id="bk-common-issues-grid" class="rv-issues-grid">
+                <!-- Populated dynamically per category -->
+              </div>
+            </div>
+
+            <div class="rv-form-group">
+              <label for="bk-description" class="rv-field-label">Problem description</label>
+              <textarea
+                id="bk-description"
+                class="rv-input rv-textarea"
+                rows="4"
+                placeholder="Screen cracked after a drop. Touch still responds."
+              ></textarea>
+            </div>
+
+            <div class="rv-form-group">
+              <label for="bk-photos" class="rv-upload-bar" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('bk-photos').click();}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 19V5" />
+                  <polyline points="5 12 12 5 19 12" />
+                </svg>
+                <span id="bk-upload-label">Upload device photos - JPG or PNG (optional)</span>
+              </label>
+              <input
+                type="file"
+                id="bk-photos"
+                accept="image/jpeg,image/png"
+                multiple
+                class="hidden"
+                onchange="handlePhotoUploadChange(event)"
+              />
+              <div id="bk-photo-list" class="rv-photo-chips hidden"></div>
+            </div>
+
+            <div class="rv-form-group">
+              <label for="bk-notes" class="rv-field-label">Additional notes (optional)</label>
+              <input
+                type="text"
+                id="bk-notes"
+                class="rv-input"
+                placeholder="No other issues noticed."
+              />
+            </div>
+
+            <div class="rv-booking-actions">
+              <button type="button" class="rv-btn-secondary" onclick="goToBookingStep(1)">Back</button>
+              <button type="button" class="rv-btn-primary" onclick="goToBookingStep(3)">Continue</button>
+            </div>
+          </div>
+
+          <!-- =================================================
+               STEP 3 OF 5: CUSTOMER INFORMATION
+               ================================================= -->
+          <div id="booking-panel-3" class="rv-booking-panel hidden">
+            <div class="rv-two-col-fields">
+              <div class="rv-form-group">
+                <label for="bk-fullname" class="rv-field-label">Full name</label>
+                <input
+                  type="text"
+                  id="bk-fullname"
+                  class="rv-input"
+                  placeholder="Budi"
+                />
+              </div>
+
+              <div class="rv-form-group">
+                <label for="bk-email" class="rv-field-label">Email address</label>
+                <input
+                  type="email"
+                  id="bk-email"
+                  class="rv-input"
+                  placeholder="budi@example.com"
+                />
+              </div>
+            </div>
+
+            <div class="rv-form-group">
+              <label for="bk-phone" class="rv-field-label">Phone number</label>
+              <input
+                type="tel"
+                id="bk-phone"
+                class="rv-input"
+                placeholder="+62-0000-000-000"
+              />
+            </div>
+
+            <div class="rv-form-group">
+              <label for="bk-address" class="rv-field-label">Address</label>
+              <textarea
+                id="bk-address"
+                class="rv-input rv-textarea"
+                rows="3"
+                placeholder="[Street, city, and postal code]"
+              ></textarea>
+            </div>
+
+            <div class="rv-booking-actions">
+              <button type="button" class="rv-btn-secondary" onclick="goToBookingStep(2)">Back</button>
+              <button type="button" class="rv-btn-primary" onclick="goToBookingStep(4)">Continue</button>
+            </div>
+          </div>
+
+          <!-- =================================================
+               STEP 4 OF 5: REPAIR METHOD
+               ================================================= -->
+          <div id="booking-panel-4" class="rv-booking-panel hidden">
+            <div class="rv-method-list" role="radiogroup" aria-label="Repair method">
+              <label class="rv-method-option selected" id="method-opt-center">
+                <input
+                  type="radio"
+                  name="bk-method"
+                  value="Visit the repair center"
+                  checked
+                  onchange="selectRepairMethod(this)"
+                />
+                <span class="rv-radio-circle" aria-hidden="true"></span>
+                <span class="rv-method-text">Visit the repair center</span>
+              </label>
+
+              <label class="rv-method-option" id="method-opt-pickup">
+                <input
+                  type="radio"
+                  name="bk-method"
+                  value="Request device pickup"
+                  onchange="selectRepairMethod(this)"
+                />
+                <span class="rv-radio-circle" aria-hidden="true"></span>
+                <span class="rv-method-text">Request device pickup</span>
+              </label>
+            </div>
+
+            <div class="rv-two-col-fields">
+              <div class="rv-form-group">
+                <label for="bk-date" class="rv-field-label">Preferred date</label>
+                <div class="rv-select-wrap">
+                  <select id="bk-date" class="rv-input rv-select">
+                    <option value="14 Dec 2026">14 Dec 2026</option>
+                    <option value="15 Dec 2026">15 Dec 2026</option>
+                    <option value="16 Dec 2026">16 Dec 2026</option>
+                    <option value="17 Dec 2026">17 Dec 2026</option>
+                    <option value="18 Dec 2026">18 Dec 2026</option>
+                    <option value="19 Dec 2026">19 Dec 2026</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="rv-form-group">
+                <label for="bk-time" class="rv-field-label">Preferred time</label>
+                <div class="rv-select-wrap">
+                  <select id="bk-time" class="rv-input rv-select">
+                    <option value="10:00 WIB">10:00 WIB</option>
+                    <option value="11:00 WIB">11:00 WIB</option>
+                    <option value="13:00 WIB">13:00 WIB</option>
+                    <option value="14:00 WIB">14:00 WIB</option>
+                    <option value="15:00 WIB">15:00 WIB</option>
+                    <option value="16:00 WIB">16:00 WIB</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <p class="rv-helper-note">If you choose pickup, the repair team will confirm the address and window.</p>
+
+            <div class="rv-booking-actions">
+              <button type="button" class="rv-btn-secondary" onclick="goToBookingStep(3)">Back</button>
+              <button type="button" class="rv-btn-primary" onclick="goToBookingStep(5)">Continue</button>
+            </div>
+          </div>
+
+          <!-- =================================================
+               STEP 5 OF 5: BOOKING SUMMARY
+               ================================================= -->
+          <div id="booking-panel-5" class="rv-booking-panel hidden">
+            <div class="rv-summary-grid">
+              <div class="rv-summary-item">
+                <span class="rv-summary-label">Selected service</span>
+                <p id="sum-service" class="rv-summary-value">Phone Service</p>
+              </div>
+
+              <div class="rv-summary-item">
+                <span class="rv-summary-label">Device</span>
+                <p id="sum-device" class="rv-summary-value">Apple iPhone 17 Pro</p>
+              </div>
+
+              <div class="rv-summary-item rv-summary-full">
+                <span class="rv-summary-label">Reported problem</span>
+                <p id="sum-problem" class="rv-summary-value">Cracked screen after a drop. Touch still responds.</p>
+              </div>
+
+              <div class="rv-summary-item">
+                <span class="rv-summary-label">Customer</span>
+                <p id="sum-customer" class="rv-summary-value">Budi &middot; budi@example.com</p>
+              </div>
+
+              <div class="rv-summary-item">
+                <span class="rv-summary-label">Contact and address</span>
+                <p id="sum-contact" class="rv-summary-value">+62-0000-000-000 &middot; [Saved address]</p>
+              </div>
+
+              <div class="rv-summary-item">
+                <span class="rv-summary-label">Repair method</span>
+                <p id="sum-method" class="rv-summary-value">Visit the repair center</p>
+              </div>
+
+              <div class="rv-summary-item">
+                <span class="rv-summary-label">Preferred appointment</span>
+                <p id="sum-appointment" class="rv-summary-value">14 Dec 2026 &middot; 10:00 WIB</p>
+              </div>
+
+              <div class="rv-summary-item rv-summary-full">
+                <span class="rv-summary-label">Estimated service cost</span>
+                <p class="rv-summary-value">Pending diagnosis - no payment due now</p>
+              </div>
+            </div>
+
+            <div class="rv-booking-actions">
+              <button type="button" class="rv-btn-secondary" onclick="goToBookingStep(4)">Back</button>
+              <button type="button" class="rv-btn-primary" onclick="confirmFullBooking()">Confirm Booking</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Sidebar Summary Card -->
+        <aside class="rv-detail-card rv-overview-card rv-booking-sidebar">
+          <h2 id="bk-side-heading" class="rv-detail-card-heading">Your repair request</h2>
+          <p id="bk-side-desc" class="rv-side-description">
+            This request reserves a preferred time. The repair team will check the device before confirming the scope and cost.
+          </p>
+
+          <div class="rv-overview-item">
+            <span id="bk-side-device-label" class="rv-overview-label">Selected device</span>
+            <p id="bk-side-device-value" class="rv-overview-value">Choose a category and brand</p>
+          </div>
+
+          <div id="bk-side-service-wrap" class="rv-overview-item hidden">
+            <span class="rv-overview-label">Selected service</span>
+            <p id="bk-side-service-value" class="rv-overview-value">Phone Service</p>
+          </div>
+
+          <div id="bk-side-badge-wrap" class="hidden">
+            <span class="rv-status-pill-muted">Not yet payable</span>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Logout Confirmation -->
+  <div id="modal-logout" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 400px; text-align: center;">
+      <div class="modal-header" style="justify-content: center;">
+        <h3>Log out from REVERO?</h3>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px;">
+        Anda akan keluar dari akun Anda di halaman ini.
+      </p>
+      <div style="display: flex; gap: 12px;">
+        <button type="button" class="btn-outline-pill" style="flex: 1; padding: 12px;" onclick="closeModal('modal-logout')">Cancel</button>
+        <button type="button" class="btn-auth-submit" style="flex: 1; padding: 12px;" onclick="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box hidden"></div>
+  <script src="script.js"></script>
+</body>
+</html>

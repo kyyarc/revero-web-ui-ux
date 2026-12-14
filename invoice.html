@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Estimate — REVERO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="rv-services-page">
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar rv-services-navbar no-print">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo">REVERO</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="nav-active">Services</a>
+        <a href="index.html#reviews">Reviews</a>
+        <a href="login.html" id="nav-auth-btn" class="btn-nav-login rv-rect-login">Login</a>
+        <button type="button" id="nav-logout-btn" class="btn-nav-logout hidden" onclick="openLogoutModal()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rv-services-main">
+    <div class="container">
+
+      <!-- Top Header & Action Buttons -->
+      <div class="rv-invoice-header">
+        <div>
+          <span id="inv-eyebrow-order" class="eyebrow-label">ORDER RV-260410-1042</span>
+          <h1 id="inv-page-title" class="rv-main-title" style="margin-bottom: 0;">Booking estimate</h1>
+        </div>
+
+        <div class="rv-invoice-top-actions no-print">
+          <button type="button" class="rv-btn-secondary" onclick="downloadInvoiceFile()">Download Invoice</button>
+          <button type="button" class="rv-btn-secondary" onclick="window.print()">Print Invoice</button>
+          <a id="inv-order-tracker-btn" href="order-tracker.html?order=RV-260410-1042" class="rv-btn-primary">Order Tracker</a>
+        </div>
+      </div>
+
+      <!-- Notice Banner -->
+      <div id="inv-notice-banner" class="rv-invoice-notice">
+        Not a final invoice &middot; Amounts are pending diagnosis and customer approval. No payment is due now.
+      </div>
+
+      <!-- Printable Invoice Document Card -->
+      <article id="printable-invoice-card" class="rv-detail-card rv-invoice-doc">
+
+        <!-- Top Company & Document Reference Row -->
+        <div class="rv-inv-meta-row">
+          <div class="rv-inv-company">
+            <div class="rv-inv-brand-box">REVERO</div>
+            <p class="rv-inv-company-line">Electronics repair service &middot; revero@gmail.com &middot; +62-0000-000-000</p>
+            <p class="rv-inv-company-line">Repair center address: to be confirmed</p>
+          </div>
+
+          <div class="rv-inv-doc-info">
+            <p id="inv-doc-number" class="rv-inv-doc-strong">Estimate no. EST-260410-1042</p>
+            <p id="inv-doc-order" class="rv-inv-doc-sub">Order ID RV-260410-1042</p>
+            <p id="inv-doc-date" class="rv-inv-doc-sub">Estimate date 10 Apr 2026</p>
+          </div>
+        </div>
+
+        <!-- 2-Column Billed To & Device/Service Boxes -->
+        <div class="rv-inv-parties-grid">
+          <div class="rv-inv-party-box">
+            <h3>Billed to</h3>
+            <p id="inv-billed-customer">Budi &middot; budi@example.com</p>
+            <p id="inv-billed-contact">+62-0000-000-000 &middot; [Saved address]</p>
+          </div>
+
+          <div class="rv-inv-party-box">
+            <h3>Device and service</h3>
+            <p id="inv-device-service">Apple iPhone 17 Pro &middot; Phone Service</p>
+            <p id="inv-device-work">Inspect cracked screen and assess the display.</p>
+          </div>
+        </div>
+
+        <!-- Line Items Breakdown Table -->
+        <div class="rv-inv-table-wrap">
+          <table class="rv-inv-table">
+            <thead>
+              <tr>
+                <th>DESCRIPTION</th>
+                <th id="inv-col-amount-header" class="text-right">ESTIMATED AMOUNT</th>
+              </tr>
+            </thead>
+            <tbody id="inv-line-items-body">
+              <tr>
+                <td>Display assembly / parts</td>
+                <td class="text-right">Pending diagnosis</td>
+              </tr>
+              <tr>
+                <td>Repair labor</td>
+                <td class="text-right">Pending diagnosis</td>
+              </tr>
+              <tr>
+                <td>Service fee</td>
+                <td class="text-right">To be confirmed</td>
+              </tr>
+              <tr>
+                <td>Discount</td>
+                <td class="text-right">Not applied</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td id="inv-total-label">TOTAL ESTIMATED AMOUNT</td>
+                <td id="inv-total-value" class="text-right">Not yet available</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Payment Status Row -->
+        <div class="rv-inv-status-row">
+          <span class="rv-inv-status-label">Payment status</span>
+          <span id="inv-payment-badge" class="rv-status-pill-muted">Not yet payable</span>
+        </div>
+
+      </article>
+
+    </div>
+  </main>
+
+  <!-- Modal Logout Confirmation -->
+  <div id="modal-logout" class="modal-backdrop hidden no-print">
+    <div class="modal-card" style="max-width: 400px; text-align: center;">
+      <div class="modal-header" style="justify-content: center;">
+        <h3>Log out from REVERO?</h3>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px;">
+        Anda akan keluar dari akun Anda di halaman ini.
+      </p>
+      <div style="display: flex; gap: 12px;">
+        <button type="button" class="btn-outline-pill" style="flex: 1; padding: 12px;" onclick="closeModal('modal-logout')">Cancel</button>
+        <button type="button" class="btn-auth-submit" style="flex: 1; padding: 12px;" onclick="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box hidden no-print"></div>
+  <script src="script.js"></script>
+</body>
+</html>

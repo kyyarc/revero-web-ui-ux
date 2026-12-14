@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — REVERO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="no-bottom-pad">
+
+  <div class="login-split-layout full-vh">
+    <!-- Left Form Panel -->
+    <div class="login-left-panel">
+      <div class="login-form-box">
+        <a href="index.html" class="auth-brand-badge">REVERO</a>
+
+        <h1 id="auth-heading">Welcome back!</h1>
+        <p id="auth-subtitle" class="auth-subtitle">Log in to book a repair, track your device, and view invoices.</p>
+
+        <!-- Mode 1 & 2: Login / Register Account Form -->
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <div id="signup-name-group" class="input-group hidden">
+            <label for="auth-fullname" class="field-label">Full name</label>
+            <input type="text" id="auth-fullname" class="rect-input" placeholder="Enter your full name" />
+          </div>
+
+          <div class="input-group">
+            <label for="auth-email" class="field-label">Email address</label>
+            <input type="email" id="auth-email" class="rect-input" placeholder="name@example.com" required />
+          </div>
+
+          <div class="input-group">
+            <label for="auth-password" class="field-label">Password</label>
+            <input type="password" id="auth-password" class="rect-input" placeholder="Enter your password" required />
+          </div>
+
+          <div id="signup-confirm-group" class="input-group hidden">
+            <label for="auth-confirm-password" class="field-label">Confirm password</label>
+            <input type="password" id="auth-confirm-password" class="rect-input" placeholder="Re-enter your password" />
+          </div>
+
+          <div id="login-options-row" class="login-options-row">
+            <label class="remember-label">
+              <input type="checkbox" id="remember-me" />
+              <span>Remember me</span>
+            </label>
+            <button type="button" class="forgot-link" onclick="switchAuthView('reset')">Forgot password?</button>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="btn-auth-submit">Login</button>
+        </form>
+
+        <!-- Mode 3: Reset Password Form -->
+        <form id="reset-form" class="hidden" onsubmit="handleForgotPassword(event)">
+          <div class="input-group">
+            <label for="reset-email" class="field-label">Email address</label>
+            <input type="email" id="reset-email" class="rect-input" placeholder="name@example.com" required />
+          </div>
+
+          <button type="submit" class="btn-auth-submit">Send reset link</button>
+        </form>
+
+        <!-- Social Login (Only on Login mode) -->
+        <div id="social-section">
+          <p class="auth-social-eyebrow">OR CONTINUE WITH</p>
+
+          <div class="social-login-row">
+            <button type="button" class="social-pill-btn" onclick="handleSocialLogin('Google')">Google</button>
+            <button type="button" class="social-pill-btn" onclick="handleSocialLogin('Apple')">Apple</button>
+            <button type="button" class="social-pill-btn" onclick="handleSocialLogin('Facebook')">Facebook</button>
+          </div>
+        </div>
+
+        <p class="switch-auth-text" id="auth-footer-switch">
+          <span id="auth-switch-prompt">New to REVERO?</span>
+          <button type="button" id="auth-switch-btn" class="switch-auth-link" onclick="switchAuthView('register')">Register account</button>
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Visual Image Panel -->
+    <div class="login-right-panel full-vh">
+      <img src="image/tech.jpg" alt="Electronic Repair Lab Background" />
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box hidden"></div>
+  <script src="script.js"></script>
+</body>
+</html>

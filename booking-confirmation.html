@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Confirmation — REVERO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="rv-services-page">
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar rv-services-navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo">REVERO</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="nav-active">Services</a>
+        <a href="index.html#reviews">Reviews</a>
+        <a href="login.html" id="nav-auth-btn" class="btn-nav-login rv-rect-login">Login</a>
+        <button type="button" id="nav-logout-btn" class="btn-nav-logout hidden" onclick="openLogoutModal()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rv-services-main">
+    <div class="container">
+
+      <!-- Confirmation Header -->
+      <div class="section-header left-align rv-header-tight">
+        <div class="rv-confirm-check-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <span class="eyebrow-label">BOOKING CONFIRMATION</span>
+        <h1 class="rv-main-title">Booking successful</h1>
+        <p class="rv-main-subtitle">
+          Your request was received. We'll confirm the repair scope and price after inspection.
+        </p>
+      </div>
+
+      <!-- 2-Column Booking Reference & Customer/Device Cards -->
+      <div class="rv-confirm-grid">
+        <!-- Left Card: Booking reference -->
+        <section class="rv-detail-card">
+          <h2 class="rv-detail-card-heading">Booking reference</h2>
+
+          <div class="rv-overview-item">
+            <span class="rv-overview-label">Order ID</span>
+            <p id="conf-order-id" class="rv-overview-value">RV-260410-1042</p>
+          </div>
+
+          <div class="rv-overview-item">
+            <span class="rv-overview-label">Booking date</span>
+            <p id="conf-booking-date" class="rv-overview-value">10 Apr 2026 &middot; 10:00 WIB</p>
+          </div>
+
+          <div class="rv-overview-item">
+            <span class="rv-overview-label">Repair method</span>
+            <p id="conf-repair-method" class="rv-overview-value">Visit the repair center</p>
+          </div>
+
+          <div class="rv-overview-item" style="margin-bottom: 0;">
+            <span class="rv-status-eyebrow">INITIAL ORDER STATUS</span>
+            <span class="rv-dark-status-pill">Order received</span>
+          </div>
+        </section>
+
+        <!-- Right Card: Customer and device -->
+        <section class="rv-detail-card">
+          <h2 class="rv-detail-card-heading">Customer and device</h2>
+
+          <div class="rv-overview-item">
+            <span class="rv-overview-label">Customer</span>
+            <p id="conf-customer" class="rv-overview-value">Budi &middot; budi@example.com</p>
+          </div>
+
+          <div class="rv-overview-item">
+            <span class="rv-overview-label">Phone and address</span>
+            <p id="conf-contact-address" class="rv-overview-value">+62-0000-000-000 &middot; [Saved address]</p>
+          </div>
+
+          <div class="rv-overview-item">
+            <span class="rv-overview-label">Device</span>
+            <p id="conf-device" class="rv-overview-value">Apple iPhone 17 Pro</p>
+          </div>
+
+          <div class="rv-overview-item" style="margin-bottom: 0;">
+            <span class="rv-overview-label">Selected service</span>
+            <p id="conf-service" class="rv-overview-value">Phone Service</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Action Buttons -->
+      <div class="rv-confirm-actions">
+        <a id="conf-view-invoice-btn" href="invoice.html?order=RV-260410-1042&type=estimate" class="rv-btn-secondary">
+          View Invoice
+        </a>
+        <a id="conf-track-order-btn" href="order-tracker.html?order=RV-260410-1042" class="rv-btn-primary">
+          Track My Order
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal Logout Confirmation -->
+  <div id="modal-logout" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 400px; text-align: center;">
+      <div class="modal-header" style="justify-content: center;">
+        <h3>Log out from REVERO?</h3>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px;">
+        Anda akan keluar dari akun Anda di halaman ini.
+      </p>
+      <div style="display: flex; gap: 12px;">
+        <button type="button" class="btn-outline-pill" style="flex: 1; padding: 12px;" onclick="closeModal('modal-logout')">Cancel</button>
+        <button type="button" class="btn-auth-submit" style="flex: 1; padding: 12px;" onclick="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box hidden"></div>
+  <script src="script.js"></script>
+</body>
+</html>

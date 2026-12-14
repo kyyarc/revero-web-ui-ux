@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repair Services — REVERO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="rv-services-page">
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar rv-services-navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo">REVERO</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="services.html" class="nav-active">Services</a>
+        <a href="index.html#reviews">Reviews</a>
+        <a href="login.html" id="nav-auth-btn" class="btn-nav-login rv-rect-login">Login</a>
+        <button type="button" id="nav-logout-btn" class="btn-nav-logout hidden" onclick="openLogoutModal()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="rv-services-main">
+    <div class="container">
+
+      <!-- =========================================================
+           VIEW 1: SERVICE SELECTION (Select a service)
+           ========================================================= -->
+      <section id="service-selection-view" class="rv-service-view">
+        <div class="section-header left-align rv-header-tight">
+          <span class="eyebrow-label">REPAIR SERVICES</span>
+          <h1 class="rv-main-title">Select a service</h1>
+          <p class="rv-main-subtitle">
+            Choose your device category to see common repairs and what to expect before booking.
+          </p>
+        </div>
+
+        <!-- 3-Column Service Category Cards -->
+        <div class="services-grid rv-selection-grid">
+          <!-- Phone Service -->
+          <article class="service-card-clean rv-wireframe-card" onclick="selectServiceDetail('phone')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectServiceDetail('phone');}">
+            <div class="rv-service-img-box">
+              <img src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=700&q=80" alt="Phone Service" />
+            </div>
+            <div class="service-card-body">
+              <h3>Phone Service</h3>
+              <p>Screen, battery, charging and software repairs.</p>
+              <a href="services.html?service=phone" class="service-link-arrow" onclick="event.preventDefault(); event.stopPropagation(); selectServiceDetail('phone');">View service &rarr;</a>
+            </div>
+          </article>
+
+          <!-- Computer Service -->
+          <article class="service-card-clean rv-wireframe-card" onclick="selectServiceDetail('computer')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectServiceDetail('computer');}">
+            <div class="rv-service-img-box">
+              <img src="https://images.unsplash.com/photo-1588702547919-26089e690ecc?auto=format&fit=crop&w=700&q=80" alt="Computer Service" />
+            </div>
+            <div class="service-card-body">
+              <h3>Computer Service</h3>
+              <p>Laptop and desktop diagnostics, hardware and software.</p>
+              <a href="services.html?service=computer" class="service-link-arrow" onclick="event.preventDefault(); event.stopPropagation(); selectServiceDetail('computer');">View service &rarr;</a>
+            </div>
+          </article>
+
+          <!-- TV Service -->
+          <article class="service-card-clean rv-wireframe-card" onclick="selectServiceDetail('tv')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectServiceDetail('tv');}">
+            <div class="rv-service-img-box">
+              <img src="image/tv.jpg" alt="TV Service" />
+            </div>
+            <div class="service-card-body">
+              <h3>TV Service</h3>
+              <p>Picture, sound, power and connectivity faults.</p>
+              <a href="services.html?service=tv" class="service-link-arrow" onclick="event.preventDefault(); event.stopPropagation(); selectServiceDetail('tv');">View service &rarr;</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- What happens next? -->
+        <div class="next-steps-card">
+          <h3>What happens next?</h3>
+          <div class="next-steps-grid">
+            <div class="next-step-item">
+              <span class="step-num">01</span>
+              <h4>Tell us what happened</h4>
+              <p>Share your device model, the problem, and any photos.</p>
+            </div>
+            <div class="next-step-item">
+              <span class="step-num">02</span>
+              <h4>Choose how to hand it over</h4>
+              <p>Visit the repair center or request device pickup.</p>
+            </div>
+            <div class="next-step-item">
+              <span class="step-num">03</span>
+              <h4>Review the diagnosis</h4>
+              <p>Review the confirmed price before repair work begins.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 2: SERVICE DETAILS (Phone / Computer & Laptop / TV)
+           ========================================================= -->
+      <section id="service-detail-view" class="rv-service-view hidden">
+        <button type="button" class="rv-back-services-btn" onclick="backToAllServices()">
+          <span aria-hidden="true">&larr;</span> All services
+        </button>
+
+        <div class="section-header left-align rv-header-tight">
+          <span class="eyebrow-label">SERVICE DETAILS</span>
+          <h1 id="detail-service-title" class="rv-main-title">Phone Repair</h1>
+          <p id="detail-service-subtitle" class="rv-main-subtitle">
+            Get help with screen damage, battery issues, charging faults, and software problems.
+          </p>
+        </div>
+
+        <div class="rv-detail-grid">
+          <!-- Left Card: Common repair problems -->
+          <div class="rv-detail-card">
+            <h2 class="rv-detail-card-heading">Common repair problems</h2>
+
+            <ul id="detail-problems-list" class="rv-problems-list">
+              <!-- Populated dynamically by script.js -->
+            </ul>
+
+            <div class="rv-diagnosis-box">
+              <h3>Diagnosis comes first</h3>
+              <p>A technician confirms the fault, parts needed, and final price before any work begins.</p>
+            </div>
+          </div>
+
+          <!-- Right Card: Booking overview -->
+          <aside class="rv-detail-card rv-overview-card">
+            <h2 class="rv-detail-card-heading">Booking overview</h2>
+
+            <div class="rv-overview-item">
+              <span class="rv-overview-label">Estimated repair duration</span>
+              <p id="detail-duration-value" class="rv-overview-value">
+                Example: 1–2 business days after approval
+              </p>
+            </div>
+
+            <div class="rv-overview-item">
+              <span class="rv-overview-label">Starting price</span>
+              <p id="detail-price-value" class="rv-overview-value">
+                IDR [amount] &middot; Pending diagnosis
+              </p>
+            </div>
+
+            <button type="button" id="btn-book-selected-service" class="rv-btn-book-service" onclick="bookCurrentService()">
+              Book This Service
+            </button>
+          </aside>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal Book a Repair (Integrated with REVERO State) -->
+  <div id="modal-booking" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Book a Repair</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modal-booking')">&times;</button>
+      </div>
+      <form onsubmit="handleBookingSubmit(event)">
+        <div class="form-field">
+          <label for="book-category">Service Category</label>
+          <select id="book-category" class="modal-input">
+            <option value="Phone Service">Phone Service</option>
+            <option value="Computer Service">Computer Service</option>
+            <option value="TV Service">TV Service</option>
+            <option value="Audio & Console Service">Audio &amp; Console Service</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="book-device">Device Model</label>
+          <input type="text" id="book-device" class="modal-input" placeholder="Contoh: iPhone 16 Pro / Asus ROG" required />
+        </div>
+        <div class="form-field">
+          <label for="book-issue">Problem Description</label>
+          <textarea id="book-issue" class="modal-input" rows="3" placeholder="Jelaskan kerusakan perangkat Anda..." required></textarea>
+        </div>
+        <button type="submit" class="btn-auth-submit">Submit Repair Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Logout Confirmation -->
+  <div id="modal-logout" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 400px; text-align: center;">
+      <div class="modal-header" style="justify-content: center;">
+        <h3>Log out from REVERO?</h3>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 24px;">
+        Anda akan keluar dari akun Anda di halaman ini.
+      </p>
+      <div style="display: flex; gap: 12px;">
+        <button type="button" class="btn-outline-pill" style="flex: 1; padding: 12px;" onclick="closeModal('modal-logout')">Cancel</button>
+        <button type="button" class="btn-auth-submit" style="flex: 1; padding: 12px;" onclick="confirmLogout()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="toast-box hidden"></div>
+  <script src="script.js"></script>
+</body>
+</html>
