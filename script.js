@@ -1702,20 +1702,20 @@ function downloadInvoiceFile() {
     '',
     '----------------------------------------------------',
     isFinal
-      ? 'Display assembly / parts        : IDR 620,000
+      ? `Display assembly / parts        : IDR 620,000
 Repair labor                    : IDR 150,000
 Service fee                     : IDR 50,000
 Discount                        : - IDR 20,000
 ----------------------------------------------------
 TOTAL FINAL AMOUNT              : IDR 800,000
-Payment status                  : Paid · Sample payment'
-      : 'Display assembly / parts        : Pending diagnosis
+Payment status                  : Paid · Sample payment`
+      : `Display assembly / parts        : Pending diagnosis
 Repair labor                    : Pending diagnosis
 Service fee                     : To be confirmed
 Discount                        : Not applied
 ----------------------------------------------------
 TOTAL ESTIMATED AMOUNT          : Not yet available
-Payment status                  : Not yet payable',
+Payment status                  : Not yet payable`,
     '===================================================='
   ];
 
