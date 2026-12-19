@@ -60,47 +60,67 @@ const defaultState = {
 };
 
 function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return JSON.parse(JSON.stringify(defaultState));
-    const parsed = JSON.parse(saved);
-    if (parsed.user) {
-      if (parsed.user.address === 'Jl. Merdeka No. 18, Jakarta Selatan') {
-        parsed.user.address = '[Street, city, and postal code]';
-      }
-      if (parsed.user.phone === '+62 812-8899-1122') {
-        parsed.user.phone = '+62-0000-000-000';
-      }
-    }
-    if (Array.isArray(parsed.recentOrders)) {
-      const has0990 = parsed.recentOrders.some((o) => o.code === 'RV-260403-0990');
-      const has1042 = parsed.recentOrders.some((o) => o.code === 'RV-260410-1042');
-      if (!has0990 && has1042) {
-        parsed.recentOrders.push({
-          device: 'Samsung A07',
-          code: 'RV-260403-0990',
-          category: 'Phone Service',
-          booked: '3 Apr 2026',
-          estimate: 'See final invoice',
-          status: 'Completed'
-        });
-      }
-    }
-    return parsed;
-  } catch (err) {
-    return JSON.parse(JSON.stringify(defaultState));
-  }
+  // Data akun kini berasal dari server (lihat hydrateFromServer); tidak lagi dari localStorage.
+  try { localStorage.removeItem(STORAGE_KEY); } catch (err) { /* abaikan */ }
+  return JSON.parse(JSON.stringify(defaultState));
 }
 
-function saveState(state) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {
-    // Abaikan jika storage dibatasi
-  }
+function saveState() {
+  // Tidak dipakai lagi: perubahan data disimpan lewat API backend.
 }
 
 let appState = loadState();
+
+/* =========================================================
+   API BACKEND
+   ========================================================= */
+const API_BASE = String(window.REVERO_API_BASE || '').replace(/\/$/, '');
+
+async function api(method, path, body) {
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/api${path}`, {
+      method,
+      credentials: 'include',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (err) {
+    throw new Error('Tidak dapat terhubung ke server. Pastikan backend sudah berjalan.');
+  }
+  let data = {};
+  try { data = await res.json(); } catch (err) { /* respons kosong */ }
+  if (!res.ok) {
+    const error = new Error(data.error || 'Terjadi kesalahan pada server.');
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+function applyServerState(serverState) {
+  appState = Object.assign(JSON.parse(JSON.stringify(defaultState)), serverState, { isLoggedIn: true });
+}
+
+async function hydrateFromServer() {
+  try {
+    const data = await api('GET', '/session');
+    if (data.loggedIn) {
+      applyServerState(data.state);
+    } else {
+      appState.isLoggedIn = false;
+    }
+  } catch (err) {
+    appState.isLoggedIn = false;
+    console.warn(err.message);
+  }
+}
+
+async function doLogout() {
+  try { await api('POST', '/auth/logout'); } catch (err) { /* tetap lanjut keluar */ }
+  appState = loadState();
+  window.location.href = 'login.html';
+}
 let authViewMode = 'login'; // 'login' | 'register' | 'reset'
 let currentSlide = 0;
 
@@ -157,7 +177,8 @@ function enforceRouteAuth() {
   return true;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await hydrateFromServer();
   if (!enforceRouteAuth()) return;
   syncAuthNavbar();
   syncUserUI();
@@ -468,67 +489,62 @@ function switchAuthView(mode, updateUrl = true) {
   }
 }
 
-function handleAuthSubmit(event) {
+async function handleAuthSubmit(event) {
   event.preventDefault();
   const emailVal = document.getElementById('auth-email').value.trim();
   const passVal = document.getElementById('auth-password').value;
+  const rememberMe = Boolean(document.getElementById('remember-me')?.checked);
 
-  if (authViewMode === 'register') {
-    const fullName = document.getElementById('auth-fullname').value.trim();
-    const confirmPass = document.getElementById('auth-confirm-password').value;
+  try {
+    if (authViewMode === 'register') {
+      const fullName = document.getElementById('auth-fullname').value.trim();
+      const confirmPass = document.getElementById('auth-confirm-password').value;
 
-    if (!fullName) {
-      showToast('Masukkan nama lengkap Anda.');
-      return;
-    }
-    if (passVal !== confirmPass) {
-      showToast('Konfirmasi password tidak cocok.');
-      return;
-    }
-
-    appState.user.name = fullName;
-    appState.user.email = emailVal;
-    appState.isLoggedIn = true;
-    saveState(appState);
-
-    showToast(`Akun berhasil dibuat! Selamat datang, ${fullName}.`);
-    setTimeout(() => {
-      window.location.href = 'dashboard.html';
-    }, 550);
-    return;
-  }
-
-  // Login mode
-  if (emailVal) {
-    appState.user.email = emailVal;
-    if (!appState.user.name || appState.user.name === 'Budi') {
-      const derivedName = emailVal.split('@')[0];
-      if (derivedName && derivedName.toLowerCase() !== 'name') {
-        appState.user.name = derivedName.charAt(0).toUpperCase() + derivedName.slice(1);
+      if (!fullName) {
+        showToast('Masukkan nama lengkap Anda.');
+        return;
       }
+      if (passVal !== confirmPass) {
+        showToast('Konfirmasi password tidak cocok.');
+        return;
+      }
+
+      const data = await api('POST', '/auth/register', {
+        name: fullName, email: emailVal, password: passVal, rememberMe
+      });
+      applyServerState(data.state);
+      showToast(`Akun berhasil dibuat! Selamat datang, ${fullName}.`);
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 550);
+      return;
     }
+
+    // Login mode
+    const data = await api('POST', '/auth/login', { email: emailVal, password: passVal, rememberMe });
+    applyServerState(data.state);
+    window.location.href = 'dashboard.html';
+  } catch (err) {
+    showToast(err.message);
   }
-  appState.isLoggedIn = true;
-  saveState(appState);
-  window.location.href = 'dashboard.html';
 }
 
 function handleSocialLogin(provider) {
-  appState.isLoggedIn = true;
-  saveState(appState);
-  showToast(`Menghubungkan dengan ${provider}...`);
-  setTimeout(() => {
-    window.location.href = 'dashboard.html';
-  }, 500);
+  showToast(`Login dengan ${provider} belum tersedia. Silakan gunakan email dan password.`);
 }
 
-function handleForgotPassword(event) {
+async function handleForgotPassword(event) {
   event.preventDefault();
   const email = document.getElementById('reset-email').value.trim();
-  showToast(`Tautan reset password telah dikirim ke ${email}`);
-  setTimeout(() => {
-    switchAuthView('login');
-  }, 900);
+  try {
+    await api('POST', '/auth/forgot-password', { email });
+    showToast(`Jika ${email} terdaftar, tautan reset password akan dikirim.`);
+    setTimeout(() => {
+      switchAuthView('login');
+    }, 900);
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 /* =========================================================
@@ -551,15 +567,11 @@ function syncAuthNavbar() {
 }
 
 function openLogoutModal() {
-  appState.isLoggedIn = false;
-  saveState(appState);
-  window.location.href = 'login.html';
+  doLogout();
 }
 
 function confirmLogout() {
-  appState.isLoggedIn = false;
-  saveState(appState);
-  window.location.href = 'login.html';
+  doLogout();
 }
 
 /* =========================================================
@@ -677,35 +689,23 @@ function openBookingWithCategory(categoryName) {
   openModal('modal-booking');
 }
 
-function handleBookingSubmit(event) {
+async function handleBookingSubmit(event) {
   event.preventDefault();
   const category = document.getElementById('book-category').value;
   const deviceName = document.getElementById('book-device').value.trim();
   if (!deviceName) return;
 
-  const orderCode = 'RV-261213-' + Math.floor(1000 + Math.random() * 9000);
-
-  appState.orders.sent.unshift({
-    device: deviceName,
-    estimate: `Device inspection • ${orderCode}`
-  });
-
-  appState.recentOrders.unshift({
-    device: deviceName,
-    code: orderCode,
-    category: category,
-    booked: '13 Dec 2026',
-    estimate: 'Pending diagnosis',
-    status: 'Device inspection'
-  });
-
-  saveState(appState);
-
-  closeModal('modal-booking');
-  showToast(`Pesanan servis "${deviceName}" berhasil dibuat!`);
-  setTimeout(() => {
-    window.location.href = 'dashboard.html';
-  }, 650);
+  try {
+    const data = await api('POST', '/bookings', { source: 'modal', category, device: deviceName });
+    applyServerState(data.state);
+    closeModal('modal-booking');
+    showToast(`Pesanan servis "${deviceName}" berhasil dibuat!`);
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 650);
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 function openEditProfileModal() {
@@ -722,41 +722,40 @@ function openEditProfileModal() {
   openModal('modal-profile');
 }
 
-function handleProfileUpdate(event) {
+async function handleProfileUpdate(event) {
   event.preventDefault();
-  appState.user.name = document.getElementById('edit-name').value.trim();
   const emailEl = document.getElementById('edit-email');
-  if (emailEl) appState.user.email = emailEl.value.trim();
-  appState.user.address = document.getElementById('edit-address').value.trim();
-  appState.user.phone = document.getElementById('edit-phone').value.trim();
-
-  saveState(appState);
-  syncUserUI();
-  closeModal('modal-profile');
-  showToast('Profil berhasil diperbarui!');
+  try {
+    const data = await api('PUT', '/profile', {
+      name: document.getElementById('edit-name').value,
+      email: emailEl ? emailEl.value : appState.user.email,
+      address: document.getElementById('edit-address').value,
+      phone: document.getElementById('edit-phone').value
+    });
+    applyServerState(data.state);
+    syncUserUI();
+    closeModal('modal-profile');
+    showToast('Profil berhasil diperbarui!');
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
-function redeemReward(cost, rewardTitle) {
+async function redeemReward(cost, rewardTitle) {
   if (appState.user.points < cost) {
     showToast('Poin loyalty Anda belum mencukupi.');
     return;
   }
-  appState.user.points -= cost;
-  if (!Array.isArray(appState.redeemedVouchers)) {
-    appState.redeemedVouchers = [];
+  try {
+    const data = await api('POST', '/rewards/redeem', { title: rewardTitle });
+    applyServerState(data.state);
+    syncUserUI();
+    if (typeof renderClaimedVouchers === 'function') renderClaimedVouchers();
+    closeModal('modal-rewards');
+    showToast(`Berhasil menukar ${cost} points untuk "${rewardTitle}" (${data.voucher.code})!`);
+  } catch (err) {
+    showToast(err.message);
   }
-  const voucherCode = 'RVR-' + cost + '-' + Math.floor(1000 + Math.random() * 9000);
-  appState.redeemedVouchers.unshift({
-    title: rewardTitle,
-    code: voucherCode,
-    pointsUsed: cost,
-    claimedAt: '14 Dec 2026'
-  });
-  saveState(appState);
-  syncUserUI();
-  if (typeof renderClaimedVouchers === 'function') renderClaimedVouchers();
-  closeModal('modal-rewards');
-  showToast(`Berhasil menukar ${cost} points untuk "${rewardTitle}" (${voucherCode})!`);
 }
 
 /* =========================================================
@@ -1335,72 +1334,44 @@ function populateBookingSummary() {
   setText('sum-appointment', `${prefDate} · ${prefTime}`);
 }
 
-function confirmFullBooking() {
+let isSubmittingBooking = false;
+
+async function confirmFullBooking() {
+  if (isSubmittingBooking) return;
+
   const category = document.getElementById('bk-category')?.value || 'Phone Service';
   const deviceLabel = getFormattedDeviceLabel() || 'Apple iPhone 17 Pro';
-  const orderCode = 'RV-261213-' + Math.floor(1000 + Math.random() * 9000);
-  const numericSuffix = orderCode.replace(/^RV-/, '');
-
-  const fullName = (document.getElementById('bk-fullname')?.value || '').trim() || appState.user.name || 'Budi';
-  const email = (document.getElementById('bk-email')?.value || '').trim() || appState.user.email || 'budi@example.com';
-  const phone = (document.getElementById('bk-phone')?.value || '').trim() || appState.user.phone || '+62-0000-000-000';
-  const address = (document.getElementById('bk-address')?.value || '').trim() || appState.user.address || '[Saved address]';
-
   const methodInput = document.querySelector('input[name="bk-method"]:checked');
-  const method = methodInput ? methodInput.value : 'Visit the repair center';
-  const prefDate = document.getElementById('bk-date')?.value || '14 Dec 2026';
-  const prefTime = document.getElementById('bk-time')?.value || '10:00 WIB';
-
   const rawDesc = (document.getElementById('bk-description')?.value || '').trim();
-  const problemNote = rawDesc || selectedCommonIssue || 'Inspect device and assess repair scope.';
 
-  appState.user.name = fullName;
-  appState.user.email = email;
-  appState.user.phone = phone;
-  appState.user.address = address;
-
-  const bookingRecord = {
-    orderId: orderCode,
-    estimateNo: `EST-${numericSuffix}`,
-    invoiceNo: `INV-${numericSuffix}`,
-    bookingDate: `${prefDate} · ${prefTime}`,
-    estimateDate: prefDate,
-    invoiceDate: prefDate,
-    repairMethod: method,
-    status: 'Order received',
-    customerName: fullName,
-    customerEmail: email,
-    customerPhone: phone,
-    customerAddress: address,
+  const payload = {
+    source: 'wizard',
+    category,
     device: deviceLabel,
-    service: category,
-    estimateWorkDesc: problemNote,
-    finalWorkDesc: `${category} completed and tested.`
+    fullName: (document.getElementById('bk-fullname')?.value || '').trim(),
+    email: (document.getElementById('bk-email')?.value || '').trim(),
+    phone: (document.getElementById('bk-phone')?.value || '').trim(),
+    address: (document.getElementById('bk-address')?.value || '').trim(),
+    method: methodInput ? methodInput.value : 'Visit the repair center',
+    date: document.getElementById('bk-date')?.value || '',
+    time: document.getElementById('bk-time')?.value || '',
+    description: rawDesc || selectedCommonIssue || 'Inspect device and assess repair scope.'
   };
 
-  if (!appState.bookingsByOrderId) {
-    appState.bookingsByOrderId = {};
+  isSubmittingBooking = true;
+  try {
+    const data = await api('POST', '/bookings', payload);
+    applyServerState(data.state);
+    window.location.href = `booking-confirmation.html?order=${encodeURIComponent(data.order.code)}`;
+  } catch (err) {
+    isSubmittingBooking = false;
+    if (err.status === 401) {
+      showToast('Silakan login terlebih dahulu untuk membuat pesanan.');
+      setTimeout(() => { window.location.href = 'login.html'; }, 900);
+    } else {
+      showToast(err.message);
+    }
   }
-  appState.bookingsByOrderId[orderCode] = bookingRecord;
-  appState.lastBooking = bookingRecord;
-
-  appState.orders.sent.unshift({
-    device: deviceLabel,
-    estimate: `Device inspection • ${orderCode}`
-  });
-
-  appState.recentOrders.unshift({
-    device: deviceLabel,
-    code: orderCode,
-    category: category,
-    booked: prefDate,
-    estimate: 'Pending diagnosis',
-    status: 'Order received'
-  });
-
-  saveState(appState);
-
-  window.location.href = `booking-confirmation.html?order=${encodeURIComponent(orderCode)}`;
 }
 
 
@@ -2218,20 +2189,25 @@ function toggleInlineProfileEdit(forceState) {
   }
 }
 
-function saveInlineProfileEdit(event) {
+async function saveInlineProfileEdit(event) {
   event.preventDefault();
-  appState.user.name = document.getElementById('prof-in-name').value.trim();
-  appState.user.email = document.getElementById('prof-in-email').value.trim();
-  appState.user.phone = document.getElementById('prof-in-phone').value.trim();
-  appState.user.address = document.getElementById('prof-in-address').value.trim();
-
-  saveState(appState);
-  syncProfilePageUI();
-  toggleInlineProfileEdit(false);
-  showToast('Profil berhasil diperbarui!');
+  try {
+    const data = await api('PUT', '/profile', {
+      name: document.getElementById('prof-in-name').value,
+      email: document.getElementById('prof-in-email').value,
+      phone: document.getElementById('prof-in-phone').value,
+      address: document.getElementById('prof-in-address').value
+    });
+    applyServerState(data.state);
+    syncProfilePageUI();
+    toggleInlineProfileEdit(false);
+    showToast('Profil berhasil diperbarui!');
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
-function handleChangePasswordSubmit(event) {
+async function handleChangePasswordSubmit(event) {
   event.preventDefault();
   const currentPw = document.getElementById('pw-current').value;
   const newPw = document.getElementById('pw-new').value;
@@ -2250,12 +2226,15 @@ function handleChangePasswordSubmit(event) {
     return;
   }
 
-  appState.user.password = newPw;
-  saveState(appState);
-  document.getElementById('pw-current').value = '';
-  document.getElementById('pw-new').value = '';
-  document.getElementById('pw-confirm').value = '';
-  showToast('Password akun berhasil diperbarui!');
+  try {
+    await api('POST', '/auth/change-password', { currentPassword: currentPw, newPassword: newPw });
+    document.getElementById('pw-current').value = '';
+    document.getElementById('pw-new').value = '';
+    document.getElementById('pw-confirm').value = '';
+    showToast('Password akun berhasil diperbarui!');
+  } catch (err) {
+    showToast(err.message);
+  }
 }
 
 /* =========================================================

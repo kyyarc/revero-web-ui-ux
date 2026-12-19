@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REVERO Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
+</head>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    var KAT = ['Phone Service', 'Computer Service', 'TV Service'];
+    var STATUS = ['Order received', 'Device inspection', 'In progress', 'Completed'];
+    Admin.crud({
+      key: 'pesanan', title: 'Data Pesanan', singular: 'Pesanan', endpoint: '/pesanan',
+      searchPlaceholder: 'Cari kode, perangkat, atau nama pelanggan...',
+      filter: { label: 'Semua status', options: STATUS },
+      columns: [
+        { key: 'code', label: 'Kode' },
+        { key: 'customer', label: 'Pelanggan' },
+        { key: 'device', label: 'Perangkat' },
+        { key: 'category', label: 'Kategori' },
+        { key: 'status', label: 'Status', render: function (r) { return Admin.badge(r.status, Admin.STATUS_COLOR[r.status] || 'secondary'); } },
+        { key: 'booked', label: 'Tanggal' }
+      ],
+      fields: [
+        { key: 'user_id', label: 'Pelanggan', type: 'select', createOnly: true, options: [],
+          optionsFrom: { url: '/pelanggan?limit=100', value: 'id', label: function (r) { return r.nama + ' (' + r.email + ')'; } } },
+        { key: 'device', label: 'Perangkat', required: true },
+        { key: 'category', label: 'Kategori', type: 'select', options: KAT },
+        { key: 'status', label: 'Status', type: 'select', options: STATUS },
+        { key: 'estimate', label: 'Estimasi biaya / catatan', default: 'Pending diagnosis' }
+      ],
+      deleteLabel: function (r) { return 'Pesanan ' + r.code + ' (' + r.device + ')'; }
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/js/adminlte.min.js"></script>
+</body>
+</html>

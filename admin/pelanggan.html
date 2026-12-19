@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REVERO Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
+</head>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    Admin.crud({
+      key: 'pelanggan', title: 'Data Pelanggan', singular: 'Pelanggan', endpoint: '/pelanggan',
+      searchPlaceholder: 'Cari nama, email, atau telepon...',
+      columns: [
+        { key: 'nama', label: 'Nama' },
+        { key: 'email', label: 'Email' },
+        { key: 'telepon', label: 'Telepon' },
+        { key: 'poin', label: 'Poin', render: function (r) { return Number(r.poin).toLocaleString('id-ID'); } },
+        { key: 'total_pesanan', label: 'Pesanan' },
+        { key: 'dibuat', label: 'Terdaftar' }
+      ],
+      fields: [
+        { key: 'nama', label: 'Nama lengkap', required: true },
+        { key: 'email', label: 'Email', type: 'email', required: true },
+        { key: 'telepon', label: 'Telepon', type: 'tel' },
+        { key: 'alamat', label: 'Alamat', type: 'textarea' },
+        { key: 'poin', label: 'Poin loyalty', type: 'number', default: 0 },
+        { key: 'password', label: 'Password', type: 'password', required: true, requiredOnCreateOnly: true, noPrefill: true, hintOnEdit: 'Kosongkan jika tidak ingin mengganti password.' }
+      ],
+      deleteLabel: function (r) { return 'Pelanggan "' + r.nama + '"'; },
+      deleteNote: 'Semua pesanan dan voucher miliknya ikut terhapus.'
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/js/adminlte.min.js"></script>
+</body>
+</html>

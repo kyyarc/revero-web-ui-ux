@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Admin — REVERO</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
+</head>
+<body class="hold-transition login-page">
+  <div class="login-box">
+    <div class="card card-outline card-primary">
+      <div class="card-header text-center"><span class="h1"><b>REVERO</b> Admin</span></div>
+      <div class="card-body">
+        <p class="login-box-msg">Masuk untuk mengelola layanan, pelanggan, dan pesanan</p>
+        <div id="login-error" class="alert alert-danger d-none"></div>
+        <form id="login-form">
+          <div class="input-group mb-3">
+            <input type="email" id="email" class="form-control" placeholder="Email" required autocomplete="username">
+            <div class="input-group-append"><div class="input-group-text"><span class="fas fa-envelope"></span></div></div>
+          </div>
+          <div class="input-group mb-3">
+            <input type="password" id="password" class="form-control" placeholder="Password" required autocomplete="current-password">
+            <div class="input-group-append"><div class="input-group-text"><span class="fas fa-lock"></span></div></div>
+          </div>
+          <button type="submit" id="btn" class="btn btn-primary btn-block">Masuk</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var box = document.getElementById('login-error'), btn = document.getElementById('btn');
+      box.classList.add('d-none'); btn.disabled = true;
+      try {
+        var res = await fetch(String(window.REVERO_API_BASE || '') + '/api/admin/login', {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: document.getElementById('email').value.trim(), password: document.getElementById('password').value })
+        });
+        var data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw new Error(data.error || 'Login gagal.');
+        location.href = 'index.html';
+      } catch (err) {
+        box.textContent = err.message === 'Failed to fetch' ? 'Tidak dapat terhubung ke server.' : err.message;
+        box.classList.remove('d-none');
+      } finally { btn.disabled = false; }
+    });
+  </script>
+</body>
+</html>

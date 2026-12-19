@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REVERO Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
+</head>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    var KAT = ['Phone Service', 'Computer Service', 'TV Service'];
+    Admin.crud({
+      key: 'layanan', title: 'Data Layanan', singular: 'Layanan', endpoint: '/layanan',
+      searchPlaceholder: 'Cari nama atau deskripsi layanan...',
+      filter: { label: 'Semua kategori', options: KAT },
+      columns: [
+        { key: 'nama', label: 'Nama layanan' },
+        { key: 'kategori', label: 'Kategori' },
+        { key: 'harga', label: 'Harga', render: function (r) { return Admin.rupiah(r.harga); } },
+        { key: 'deskripsi', label: 'Deskripsi', render: function (r) { return '<span class="d-inline-block text-truncate" style="max-width:240px">' + Admin.esc(r.deskripsi) + '</span>'; } },
+        { key: 'aktif', label: 'Status', render: function (r) { return Admin.badge(r.aktif ? 'Aktif' : 'Nonaktif', r.aktif ? 'success' : 'secondary'); } }
+      ],
+      fields: [
+        { key: 'nama', label: 'Nama layanan', required: true },
+        { key: 'kategori', label: 'Kategori', type: 'select', options: KAT },
+        { key: 'harga', label: 'Harga (Rp)', type: 'number', required: true, default: 0 },
+        { key: 'deskripsi', label: 'Deskripsi', type: 'textarea' },
+        { key: 'aktif', label: 'Status', type: 'select', options: [{ value: 1, label: 'Aktif' }, { value: 0, label: 'Nonaktif' }], default: 1 }
+      ],
+      deleteLabel: function (r) { return 'Layanan "' + r.nama + '"'; }
+    });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/js/adminlte.min.js"></script>
+</body>
+</html>
