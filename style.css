@@ -3402,3 +3402,28 @@ button {
     padding: 6px 16px;
   }
 }
+
+
+/* =========================================================
+   LOGIN RESPONSIF UNTUK HP
+   Ditaruh di paling akhir agar menang atas aturan 2 kolom di atasnya
+   ========================================================= */
+@media (max-width: 920px) {
+  .login-split-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .login-left-panel {
+    padding: 32px 20px;
+  }
+
+  .login-form-box {
+    max-width: 100%;
+  }
+
+  .login-right-panel {
+    min-height: 220px;
+    height: auto;
+    border-radius: 0;
+  }
+}
